@@ -1,5 +1,11 @@
 use super::*;
-use soroban_sdk::{testutils::{Address as _, Events, Ledger, storage::{Instance, Persistent, Temporary}}, IntoVal};
+use soroban_sdk::{
+    testutils::{
+        storage::{Instance, Persistent, Temporary},
+        Address as _, Events, Ledger,
+    },
+    IntoVal,
+};
 use types::DataKey;
 
 fn setup() -> (Env, Address, Address) {
@@ -17,7 +23,12 @@ fn setup() -> (Env, Address, Address) {
 }
 
 fn fixture(env: &Env, id: &Address, player: &Address, points: u32, level: u32) -> WaveSession {
-    let wave = WaveSession { points, level, streak: level - 1, expires_at_ledger: env.ledger().sequence() + 50 };
+    let wave = WaveSession {
+        points,
+        level,
+        streak: level - 1,
+        expires_at_ledger: env.ledger().sequence() + 50,
+    };
     env.as_contract(id, || storage::put_wave(env, player, &wave));
     wave
 }
@@ -29,9 +40,20 @@ fn entry_views_isolation_and_errors() {
     assert_eq!(c.get_player_stats(&p), PlayerStats::default());
     assert!(c.get_leaderboard().is_empty());
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
-    assert_eq!(c.try_perform_trick(&p, &false), Err(Ok(GameError::NoActiveWave)));
+    assert_eq!(
+        c.try_perform_trick(&p, &false),
+        Err(Ok(GameError::NoActiveWave))
+    );
     let wave = c.paddle_in(&p);
-    assert_eq!(wave, WaveSession { points: 0, streak: 0, level: 1, expires_at_ledger: 150 });
+    assert_eq!(
+        wave,
+        WaveSession {
+            points: 0,
+            streak: 0,
+            level: 1,
+            expires_at_ledger: 150
+        }
+    );
     assert_eq!(env.auths()[0].0, p);
     assert_eq!(c.try_paddle_in(&p), Err(Ok(GameError::WaveAlreadyActive)));
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NothingToSave)));
@@ -61,7 +83,10 @@ fn exact_deadline_and_restart() {
     assert!(c.get_active_wave(&p).is_some());
     env.ledger().with_mut(|l| l.sequence_number = 150);
     assert!(c.get_active_wave(&p).is_none());
-    assert_eq!(c.try_perform_trick(&p, &true), Err(Ok(GameError::NoActiveWave)));
+    assert_eq!(
+        c.try_perform_trick(&p, &true),
+        Err(Ok(GameError::NoActiveWave))
+    );
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
     assert_eq!(c.paddle_in(&p).expires_at_ledger, 200);
 }
@@ -75,8 +100,16 @@ fn network_minimum_does_not_extend_gameplay() {
     env.ledger().with_mut(|l| l.sequence_number = 150);
     assert!(c.get_active_wave(&p).is_none());
     env.as_contract(&id, || {
-        assert!(env.storage().temporary().has(&DataKey::ActiveWave(p.clone())));
-        assert!(env.storage().temporary().get_ttl(&DataKey::ActiveWave(p.clone())) > 50);
+        assert!(env
+            .storage()
+            .temporary()
+            .has(&DataKey::ActiveWave(p.clone())));
+        assert!(
+            env.storage()
+                .temporary()
+                .get_ttl(&DataKey::ActiveWave(p.clone()))
+                > 50
+        );
     });
     c.paddle_in(&p);
 }
@@ -89,8 +122,193 @@ fn success_renews_ttl_without_writing_profile() {
     env.ledger().with_mut(|l| l.sequence_number = 140);
     env.as_contract(&id, || {
         resolve_trick(&env, &p, wave, false, 0).unwrap();
-        assert_eq!(env.storage().temporary().get_ttl(&DataKey::ActiveWave(p.clone())), 50);
-        assert!(!env.storage().persistent().has(&DataKey::PlayerStats(p.clone())));
+        assert_eq!(
+            env.storage()
+                .temporary()
+                .get_ttl(&DataKey::ActiveWave(p.clone())),
+            50
+        );
+        assert!(!env
+            .storage()
+            .persistent()
+            .has(&DataKey::PlayerStats(p.clone())));
     });
     assert_eq!(c.get_active_wave(&p).unwrap().expires_at_ledger, 190);
+}
+
+#[test]
+fn every_level_and_strategy_probability_boundary() {
+    for aggressive in [false, true] {
+        for level in 1..=5 {
+            for lands in [true, false] {
+                let (env, id, p) = setup();
+                let wave = fixture(&env, &id, &p, 300, level);
+                let roll = chance(level, aggressive) - u64::from(lands);
+                let result = env.as_contract(&id, || {
+                    resolve_trick(&env, &p, wave, aggressive, roll).unwrap()
+                });
+                let c = DomandoLaOlaClient::new(&env, &id);
+                let expected = if aggressive { 600 } else { 300 + 100 * level };
+                if !lands {
+                    assert_eq!(result, TrickResult::Wipeout(300));
+                    assert!(c.get_active_wave(&p).is_none());
+                    assert_eq!(c.get_player_stats(&p), PlayerStats::default());
+                } else if level == 5 {
+                    assert_eq!(result, TrickResult::Perfect(expected));
+                    assert_eq!(c.get_player_stats(&p).perfect_waves, 1);
+                    assert!(c.get_active_wave(&p).is_none());
+                } else {
+                    let active = c.get_active_wave(&p).unwrap();
+                    assert_eq!(active.points, expected);
+                    assert_eq!(active.level, level + 1);
+                    assert_eq!(active.streak, level);
+                }
+            }
+        }
+    }
+    assert_eq!((chance(1, false), chance(5, false)), (80, 32));
+    assert_eq!((chance(1, true), chance(5, true)), (55, 15));
+}
+
+#[test]
+fn minimum_tube_and_perfect_event_order() {
+    let (env, id, p) = setup();
+    let mut wave = fixture(&env, &id, &p, 0, 1);
+    for level in 1..=5 {
+        let result = env.as_contract(&id, || {
+            resolve_trick(&env, &p, wave.clone(), true, 0).unwrap()
+        });
+        match result {
+            TrickResult::Landed(next) => {
+                assert_eq!(next.points, 100 * (1 << level));
+                wave = next;
+            }
+            TrickResult::Perfect(points) => assert_eq!(points, 3200),
+            _ => panic!("unexpected fall"),
+        }
+    }
+    let events = env.events().all();
+    let topics = events.get(events.len() - 2).unwrap().1;
+    assert_eq!(
+        topics.get(0).unwrap(),
+        soroban_sdk::Symbol::new(&env, "trick_landed").into_val(&env)
+    );
+    let topics = events.get(events.len() - 1).unwrap().1;
+    assert_eq!(
+        topics.get(0).unwrap(),
+        soroban_sdk::Symbol::new(&env, "wave_exited").into_val(&env)
+    );
+    let c = DomandoLaOlaClient::new(&env, &id);
+    assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
+    assert_eq!(c.get_player_stats(&p).total_points, 3200);
+}
+
+#[test]
+fn profile_accumulation_and_unique_stable_top_five() {
+    let (env, id, p) = setup();
+    let c = DomandoLaOlaClient::new(&env, &id);
+    for score in [100, 200, 50] {
+        fixture(&env, &id, &p, score, 2);
+        c.exit_wave(&p);
+    }
+    assert_eq!(c.get_player_stats(&p).total_points, 350);
+    assert_eq!(c.get_player_stats(&p).saved_waves, 3);
+    assert_eq!(c.get_leaderboard().len(), 1);
+    let mut players = Vec::new(&env);
+    for score in [500, 400, 300, 200, 100, 500] {
+        env.ledger().with_mut(|l| l.sequence_number += 1);
+        let q = Address::generate(&env);
+        fixture(&env, &id, &q, score, 2);
+        c.exit_wave(&q);
+        players.push_back(q);
+    }
+    let board = c.get_leaderboard();
+    assert_eq!(board.len(), 5);
+    assert_eq!(board.get(0).unwrap().player, players.get(0).unwrap());
+    assert_eq!(board.get(1).unwrap().player, players.get(5).unwrap());
+    assert_eq!(board.get(4).unwrap().player, p);
+    fixture(&env, &id, &p, 900, 2);
+    c.exit_wave(&p);
+    assert_eq!(c.get_leaderboard().get(0).unwrap().player, p);
+    assert_eq!(
+        c.get_leaderboard().iter().filter(|e| e.player == p).count(),
+        1
+    );
+}
+
+#[test]
+fn ttl_targets_and_read_methods_do_not_extend() {
+    let (env, id, p) = setup();
+    let c = DomandoLaOlaClient::new(&env, &id);
+    fixture(&env, &id, &p, 100, 2);
+    c.exit_wave(&p);
+    env.as_contract(&id, || {
+        assert_eq!(
+            env.storage()
+                .persistent()
+                .get_ttl(&DataKey::PlayerStats(p.clone())),
+            storage::PROFILE_TTL
+        );
+        assert_eq!(env.storage().instance().get_ttl(), storage::BOARD_TTL);
+    });
+    env.ledger().with_mut(|l| l.sequence_number += 20);
+    c.get_player_stats(&p);
+    c.get_leaderboard();
+    c.get_active_wave(&p);
+    fixture(&env, &id, &p, 50, 2);
+    c.exit_wave(&p);
+    env.as_contract(&id, || {
+        assert_eq!(env.storage().instance().get_ttl(), storage::BOARD_TTL - 20);
+        assert_eq!(
+            env.storage()
+                .persistent()
+                .get_ttl(&DataKey::PlayerStats(p.clone())),
+            storage::PROFILE_TTL
+        );
+    });
+}
+
+#[test]
+fn overflow_is_atomic() {
+    let (env, id, p) = setup();
+    fixture(&env, &id, &p, 100, 2);
+    env.as_contract(&id, || {
+        storage::put_stats(
+            &env,
+            &p,
+            &PlayerStats {
+                total_points: u64::MAX,
+                ..PlayerStats::default()
+            },
+        )
+    });
+    let c = DomandoLaOlaClient::new(&env, &id);
+    assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::ScoreOverflow)));
+    assert_eq!(c.get_active_wave(&p).unwrap().points, 100);
+    assert!(c.get_leaderboard().is_empty());
+}
+
+#[test]
+fn public_prng_path_covers_both_results() {
+    let mut wins = 0;
+    let mut falls = 0;
+    for seed in 0..40u8 {
+        let (env, id, p) = setup();
+        env.prng()
+            .seed(soroban_sdk::Bytes::from_slice(&env, &[seed; 32]));
+        let c = DomandoLaOlaClient::new(&env, &id);
+        c.paddle_in(&p);
+        match c.perform_trick(&p, &true) {
+            TrickResult::Landed(wave) => {
+                assert_eq!(wave.points, 200);
+                wins += 1;
+            }
+            TrickResult::Wipeout(points) => {
+                assert_eq!(points, 0);
+                falls += 1;
+            }
+            _ => panic!("invalid first-level result"),
+        }
+    }
+    assert!(wins > 0 && falls > 0);
 }
