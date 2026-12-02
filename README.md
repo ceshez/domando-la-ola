@@ -21,7 +21,9 @@ El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es púb
 
 `contracts/domando-la-ola/` contiene el contrato modular: tipos y errores, eventos, helpers de almacenamiento y lógica. `frontend/` contiene Next.js App Router, TypeScript, Tailwind, SDK Stellar, Wallets Kit y los bindings generados desde WASM. No hay backend de puntuación. El escenario combina ilustración WebP, atlas PNG y recursos SVG locales.
 
-La pantalla mantiene el juego visible a alto y bajo ancho. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking, eventos e historial de olas. Las animaciones solo muestran una jugada después de que la red la confirma. El historial combina eventos RPC con una caché local por wallet; el historial antiguo depende de la retención del proveedor RPC.
+La pantalla mantiene el juego visible a alto y bajo ancho, sin pie de página y usando todo el alto disponible. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking, eventos e historial de olas. Las animaciones solo muestran una jugada después de que la red la confirma. El historial combina eventos RPC con una caché local por wallet; el historial antiguo depende de la retención del proveedor RPC.
+
+El encabezado identifica claramente si la wallet está conectada. Tras una acción, el estado ofrece **Ver en Stellar** y, mientras la ola siga activa, muestra su nivel, puntos y racha junto al enlace de la transacción. El detalle del explorador incluye la invocación y los eventos confirmados de esa jugada; el hash queda fuera de la interfaz habitual.
 
 El sonido comienza activo después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. El minitour aparece una vez en la primera visita y se puede volver a abrir desde ayuda.
 
