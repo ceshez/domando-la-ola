@@ -2,6 +2,7 @@
 
 pub mod types;
 pub mod errors;
+pub mod events;
 
 use soroban_sdk::contract;
 
