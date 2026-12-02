@@ -2,10 +2,10 @@
 
 Arcade recreativo on-chain en Playa Hermosa, Garabito, Costa Rica. No hay apuestas, token del juego ni premios monetarios. Las maniobras modifican puntos sin valor económico. Solo requieren XLM de prueba para las comisiones de Stellar Testnet.
 
-**Web:** https://domando-la-f7id4ebez-carlossanchezher10-gmailcoms-projects.vercel.app  
+**Web:** https://domando-la-ola.vercel.app  
 **Red:** Stellar Testnet  
 **Contrato:** `CAUUJK7MRZBEEHBDSPT3QHOI6N3HB4VT2UJVQF7N2J7S2EROHYVI2VNW`  
-**Explorer:** https://stellar.expert/explorer/testnet/contract/CAUUJK7MRZBEEHBDSPT3QHOI6N3HB2VNW
+**Explorer:** https://stellar.expert/explorer/testnet/contract/CAUUJK7MRZBEEHBDSPT3QHOI6N3HB4VT2UJVQF7N2J7S2EROHYVI2VNW  
 
 ## Cómo jugar
 
@@ -21,13 +21,15 @@ El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es púb
 
 `contracts/domando-la-ola/` contiene el contrato modular: tipos y errores, eventos, helpers de almacenamiento y lógica. `frontend/` contiene Next.js App Router, TypeScript, Tailwind, SDK Stellar, Wallets Kit y los bindings generados desde WASM. No hay backend de puntuación. El escenario combina ilustración WebP, atlas PNG y recursos SVG locales.
 
-La pantalla mantiene el juego visible a alto y bajo ancho. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking y eventos. Las animaciones solo muestran una jugada después de que la red la confirma.
+La pantalla mantiene el juego visible a alto y bajo ancho. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking, eventos e historial de olas. Las animaciones solo muestran una jugada después de que la red la confirma. El historial combina eventos RPC con una caché local por wallet; el historial antiguo depende de la retención del proveedor RPC.
+
+El sonido comienza activo después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. El minitour aparece una vez en la primera visita y se puede volver a abrir desde ayuda.
 
 ## Almacenamiento y TTL
 
 | Storage | Datos | Objetivo | Comportamiento |
 |---|---|---|---|
-| Temporary | Ola activa | 50 ledgers, unos 4 minutos | El contrato también comprueba el vencimiento lógico; un acierto extiende la sesión. |
+| Temporary | Ola activa | 15 ledgers, unos 75 segundos | El contrato también comprueba el vencimiento lógico; un acierto extiende la sesión. |
 | Persistent | Estadísticas de jugador | 518.400 ledgers, unos 30 días | Solo se escribe al guardar una ola. |
 | Instance | Top 5 | 120.960 ledgers, unos 7 días | Se extiende cuando cambia el podio. |
 

@@ -8,8 +8,11 @@ export const client = new Client({contractId:CONTRACT_ID, rpcUrl:RPC_URL, networ
 export type Action = 'paddle_in' | 'perform_trick' | 'exit_wave';
 export type Stage = 'idle' | 'preparing' | 'signing' | 'submitting' | 'confirming';
 export type GameSnapshot = { ledger:number; wave?:WaveSession; stats?:PlayerStats; board:LeaderboardEntry[] };
-export type ChainEvent = { id:string; name:string; player:string; points:number; ledger:number; hash:string; perfect:boolean };
+export type ChainEvent = { id:string; name:string; player:string; points:number; ledger:number; hash:string; perfect:boolean; level?:number; streak?:number; aggressive?:boolean };
+export type WaveRun = { id:string; startedLedger:number; endedLedger?:number; status:'active'|'saved'|'perfect'|'wipeout'|'interrupted'; points:number; tricks:number; level:number; hash:string };
+export type HistoryPage = { events:ChainEvent[]; cursor?:string; limited:boolean };
 export const pendingKey = (player: string) => `ola:pending:${CONTRACT_ID}:${player}`;
+export const historyKey = (player:string) => `ola:history:${CONTRACT_ID}:${player}`;
 
 export function friendlyError(error: unknown): string {
   const message = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error);
@@ -33,15 +36,69 @@ export async function readSnapshot(player?:string): Promise<GameSnapshot> {
 
 export function decodeEvent(event: rpc.Api.EventResponse): ChainEvent {
   const value = scValToNative(event.value) as Record<string, unknown>;
-  return {id:event.id, name:String(scValToNative(event.topic[0])), player:String(scValToNative(event.topic[1])), points:Number(value.points ?? value.lost_points ?? 0), ledger:event.ledger, hash:event.txHash, perfect:!!value.perfect};
+  return {id:event.id, name:String(scValToNative(event.topic[0])), player:String(scValToNative(event.topic[1])), points:Number(value.points ?? value.lost_points ?? 0), ledger:event.ledger, hash:event.txHash, perfect:!!value.perfect, level:value.level===undefined?undefined:Number(value.level), streak:value.streak===undefined?undefined:Number(value.streak), aggressive:value.aggressive===undefined?undefined:Boolean(value.aggressive)};
 }
 export function mergeEvents(previous:ChainEvent[], incoming:ChainEvent[]) {
   return [...new Map([...previous, ...incoming].map(event => [event.id,event])).values()].sort((a,b) => b.ledger-a.ledger || b.id.localeCompare(a.id)).slice(0,5);
+}
+export function mergeHistory(previous:ChainEvent[], incoming:ChainEvent[]) {
+  return [...new Map([...previous, ...incoming].map(event => [event.id,event])).values()]
+    .sort((a,b) => b.ledger-a.ledger || b.id.localeCompare(a.id)).slice(0,5000);
+}
+export function loadHistory(player:string): ChainEvent[] {
+  try { return (JSON.parse(localStorage.getItem(historyKey(player)) || '[]') as ChainEvent[]).filter(event => event.player === player); }
+  catch { return []; }
+}
+export function rememberHistory(player:string, previous:ChainEvent[], incoming:ChainEvent[]) {
+  const events = mergeHistory(previous, incoming.filter(event => event.player === player));
+  try { localStorage.setItem(historyKey(player), JSON.stringify(events)); } catch { /* Local storage can be disabled or full. */ }
+  return events;
+}
+export function reconstructRuns(events:ChainEvent[]): WaveRun[] {
+  const ordered = [...events].sort((a,b) => a.ledger-b.ledger || a.id.localeCompare(b.id));
+  const runs:WaveRun[] = [];
+  let active:WaveRun | undefined;
+  for (const event of ordered) {
+    if (event.name === 'wave_started') {
+      if (active) runs.push({...active,status:'interrupted'});
+      active = {id:event.id,startedLedger:event.ledger,status:'active',points:0,tricks:0,level:1,hash:event.hash};
+    } else if (event.name === 'trick_landed') {
+      active ??= {id:event.id,startedLedger:event.ledger,status:'active',points:0,tricks:0,level:1,hash:event.hash};
+      active.points = event.points;
+      active.tricks++;
+      active.level = Math.min(5, (event.level ?? active.level) + 1);
+      active.hash = event.hash;
+    } else if (event.name === 'wipeout' || event.name === 'wave_exited') {
+      active ??= {id:event.id,startedLedger:event.ledger,status:'active',points:0,tricks:0,level:1,hash:event.hash};
+      active.status = event.name === 'wipeout' ? 'wipeout' : event.perfect ? 'perfect' : 'saved';
+      active.points = event.points;
+      active.endedLedger = event.ledger;
+      active.hash = event.hash;
+      runs.push(active);
+      active = undefined;
+    }
+  }
+  if (active) runs.push(active);
+  return runs.reverse();
 }
 export async function readEvents(ledger:number, cursor?:string) {
   const filters: rpc.Api.EventFilter[] = [{type:'contract', contractIds:[CONTRACT_ID]}];
   const response = await server.getEvents(cursor ? {cursor, filters, limit:100} : {startLedger:Math.max(1, ledger-200), filters, limit:100});
   return {events:response.events.filter(e => e.inSuccessfulContractCall !== false).map(decodeEvent), cursor:response.cursor};
+}
+export async function readHistoryPage(player:string, ledger:number, cursor?:string): Promise<HistoryPage> {
+  const filters: rpc.Api.EventFilter[] = [{type:'contract', contractIds:[CONTRACT_ID]}];
+  let response: rpc.Api.GetEventsResponse;
+  let limited = false;
+  if (cursor) response = await server.getEvents({cursor, filters, limit:100});
+  else {
+    try { response = await server.getEvents({startLedger:1, filters, limit:100}); }
+    catch {
+      limited = true;
+      response = await server.getEvents({startLedger:Math.max(1, ledger-200), filters, limit:100});
+    }
+  }
+  return {events:response.events.filter(e => e.inSuccessfulContractCall !== false).map(decodeEvent).filter(event => event.player === player), cursor:response.cursor, limited};
 }
 
 export function reserveTrickResources(data: SorobanDataBuilder) {

@@ -1,9 +1,9 @@
 use crate::types::{DataKey, LeaderboardEntry, PlayerStats, WaveSession};
 use soroban_sdk::{Address, Env, Vec};
 
-/// Gameplay lifetime. Network storage minima may be longer; never equate this
-/// deadline with physical eviction. About four minutes at five seconds/ledger.
-pub const WAVE_LEDGERS: u32 = 50;
+/// Logical gameplay lifetime. Network storage minima may be longer; never
+/// equate this deadline with physical eviction. About 75 seconds at five seconds/ledger.
+pub const WAVE_LEDGERS: u32 = 15;
 /// Target retention after saving, approximately 30 days at five seconds/ledger.
 pub const PROFILE_TTL: u32 = 518_400;
 /// Target retention after a podium change, approximately seven days.

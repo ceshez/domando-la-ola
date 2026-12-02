@@ -10,7 +10,7 @@ fn setup() -> (Env, Address, Address) {
     env.mock_all_auths();
     env.ledger().with_mut(|l| {
         l.sequence_number = 100;
-        l.min_temp_entry_ttl = 16;
+        l.min_temp_entry_ttl = 1;
         l.min_persistent_entry_ttl = 4096;
         l.max_entry_ttl = 1_000_000;
     });
@@ -24,7 +24,7 @@ fn fixture(env: &Env, id: &Address, player: &Address, points: u32, level: u32) -
         points,
         level,
         streak: level - 1,
-        expires_at_ledger: env.ledger().sequence() + 50,
+        expires_at_ledger: env.ledger().sequence() + storage::WAVE_LEDGERS,
     };
     env.as_contract(id, || storage::put_wave(env, player, &wave));
     wave
@@ -48,7 +48,7 @@ fn entry_views_isolation_and_errors() {
             points: 0,
             streak: 0,
             level: 1,
-            expires_at_ledger: 150
+            expires_at_ledger: 115
         }
     );
     assert_eq!(env.auths()[0].0, p);
@@ -76,16 +76,16 @@ fn exact_deadline_and_restart() {
     let (env, id, p) = setup();
     let c = DomandoLaOlaClient::new(&env, &id);
     c.paddle_in(&p);
-    env.ledger().with_mut(|l| l.sequence_number = 149);
+    env.ledger().with_mut(|l| l.sequence_number = 114);
     assert!(c.get_active_wave(&p).is_some());
-    env.ledger().with_mut(|l| l.sequence_number = 150);
+    env.ledger().with_mut(|l| l.sequence_number = 115);
     assert!(c.get_active_wave(&p).is_none());
     assert_eq!(
         c.try_perform_trick(&p, &true),
         Err(Ok(GameError::NoActiveWave))
     );
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
-    assert_eq!(c.paddle_in(&p).expires_at_ledger, 200);
+    assert_eq!(c.paddle_in(&p).expires_at_ledger, 130);
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn network_minimum_does_not_extend_gameplay() {
     env.ledger().with_mut(|l| l.min_temp_entry_ttl = 720);
     let c = DomandoLaOlaClient::new(&env, &id);
     c.paddle_in(&p);
-    env.ledger().with_mut(|l| l.sequence_number = 150);
+    env.ledger().with_mut(|l| l.sequence_number = 115);
     assert!(c.get_active_wave(&p).is_none());
     env.as_contract(&id, || {
         assert!(env
@@ -105,7 +105,7 @@ fn network_minimum_does_not_extend_gameplay() {
             env.storage()
                 .temporary()
                 .get_ttl(&DataKey::ActiveWave(p.clone()))
-                > 50
+                > storage::WAVE_LEDGERS
         );
     });
     c.paddle_in(&p);
@@ -116,21 +116,21 @@ fn success_renews_ttl_without_writing_profile() {
     let (env, id, p) = setup();
     let c = DomandoLaOlaClient::new(&env, &id);
     let wave = c.paddle_in(&p);
-    env.ledger().with_mut(|l| l.sequence_number = 140);
+    env.ledger().with_mut(|l| l.sequence_number = 114);
     env.as_contract(&id, || {
         resolve_trick(&env, &p, wave, false, 0).unwrap();
         assert_eq!(
             env.storage()
                 .temporary()
                 .get_ttl(&DataKey::ActiveWave(p.clone())),
-            50
+            storage::WAVE_LEDGERS
         );
         assert!(!env
             .storage()
             .persistent()
             .has(&DataKey::PlayerStats(p.clone())));
     });
-    assert_eq!(c.get_active_wave(&p).unwrap().expires_at_ledger, 190);
+    assert_eq!(c.get_active_wave(&p).unwrap().expires_at_ledger, 129);
 }
 
 #[test]

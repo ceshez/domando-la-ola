@@ -143,3 +143,123 @@ a { color: inherit; text-underline-offset: 3px; }
 @media (max-width:450px) { .game-shell { padding:0 10px; }.brand h1 { font-size:15px; }.brand-icon svg { width:25px; }.header-right { gap:7px; }.wallet-button { font-size:11px; padding:9px; }.wallet-button svg { width:15px; }.game-intro h2 { font-size:14px; }.sidebar { height:180px; }.personal-stats { gap:20px; }.personal-score>strong { font-size:29px; }.personal-score { margin:6px 0; }.section-heading h2 { font-size:11px; }.action>span { font-size:11px; }.ttl-chip { font-size:8px; }.wave-hud strong { font-size:34px; }.stage-wrap { min-height:180px; } }
 @media (max-height:720px) and (max-width:900px) { .header { height:52px; }.game-intro { height:48px; }.sidebar { height:155px; }.section-heading { display:none; }.side-section { padding-top:7px; }.controls-foot { display:none; }.controls { padding-bottom:8px; }.action { min-height:47px; }.game-status { min-height:35px; }.wave-hud { top:53px; }.wave-hud .wave-level { display:none; }.stage-wrap { min-height:120px; }.spot-label { top:10px; }.spot-label small { display:none; }.footer { height:24px; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+/* Compact one-screen layout, with overflow contained in the game controls. */
+.game-intro { height:40px; }
+.game-intro .rules-button { margin-left:auto; }
+.controls { flex:0 1 auto; max-height:52%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+.footer { height:54px; }
+.footer-story { display:flex; flex-direction:column; gap:2px; line-height:1.15; }
+.footer-story strong { color:var(--sun); font-size:9px; letter-spacing:1.1px; }
+.footer-story>span { color:var(--foam); font-size:11px; }
+.footer-story small { display:flex; align-items:center; gap:5px; font-size:8px; letter-spacing:.7px; text-transform:uppercase; }
+.footer-story small svg { color:var(--sun); }
+.footer>a { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.header .sound-toggle { border:1px solid var(--line); border-radius:7px; color:var(--foam); min-height:38px; padding:0 10px; }
+.header .sound-toggle[aria-pressed="true"] svg { color:var(--sun); }
+.tx-state { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-wrap:wrap; text-align:right; }
+.tx-state>span { font-size:9px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.tx-state.confirmed>span { color:oklch(.82 .13 166); }
+.tx-state>a,.tx-state>button { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--sun); background:var(--sun); color:var(--ocean); padding:7px 10px; border-radius:6px; font-size:10px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.tx-state>button { background:transparent; color:var(--sun); }
+.history-open,.history-load { border:1px solid var(--line); color:var(--sun); background:transparent; border-radius:6px; padding:6px 9px; font-size:10px; }
+.history-open:hover,.history-load:hover:not(:disabled) { background:oklch(.87 .15 91 / .1); }
+.history-panel { display:none; }
+.history-dialog { position:relative; width:min(620px,calc(100vw - 32px)); max-height:min(82dvh,720px); overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:28px; color:var(--foam); background:var(--ocean); }
+.history-dialog::backdrop { background:oklch(.08 .02 205 / .82); }
+.history-dialog>.section-heading { padding-right:38px; }
+.history-dialog>.section-heading h2 { font-size:20px; }
+.history-note,.history-warning,.history-footnote { font-size:11px; line-height:1.5; color:var(--muted); }
+.history-warning { color:var(--coral); }
+.run-list { list-style:none; padding:0; margin:12px 0; max-height:45dvh; overflow:auto; }
+.run-list li { display:grid; gap:5px; padding:12px 0; border-bottom:1px solid var(--line); }
+.run-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.run-heading strong { font-size:12px; }
+.run-heading span { color:var(--sun); font-size:13px; font-variant-numeric:tabular-nums; }
+.run-list li>small { color:var(--muted); font-size:10px; }
+.run-list li>a { color:var(--sun); font-size:10px; text-decoration:none; }
+.history-load { width:100%; min-height:36px; margin:5px 0; }
+.history-load:disabled { opacity:.55; cursor:default; }
+
+/* The surf scene owns the full viewport once the promotional footer is removed. */
+.footer { display:none; }
+.wallet-button.is-connected { background:oklch(.31 .07 165); border-color:oklch(.78 .13 165); color:var(--foam); }
+.wallet-copy { display:grid; gap:2px; text-align:left; line-height:1.1; }
+.wallet-copy strong { font-size:11px; white-space:nowrap; }
+.wallet-copy small { font-size:9px; font-weight:500; opacity:.8; }
+.game-status { flex-wrap:wrap; }
+.tx-state { flex:0 0 auto; }
+.tx-state-copy { display:grid; gap:3px; text-align:right; }
+.tx-state-copy>strong { color:var(--foam); font-size:10px; line-height:1.25; }
+.tx-state-copy>strong>span { display:block; margin-top:2px; color:var(--muted); font-size:9px; font-weight:500; }
+.tx-state-copy>span { font-size:9px; color:var(--muted); }
+.tx-state.confirmed .tx-state-copy>span { color:oklch(.82 .13 166); }
+.tx-state.failed .tx-state-copy>span { color:var(--coral); }
+.tx-state>a { background:oklch(.87 .15 91); }
+.contract-link { display:inline-flex; align-items:center; gap:6px; color:var(--sun); font-size:12px; text-decoration:none; margin:5px 0 18px; }
+.contract-link:hover { text-decoration:underline; }
+
+@media (max-width:500px) {
+  .header { min-height:66px; height:auto; gap:6px; }
+  .header-right { gap:5px; }
+  .brand { gap:6px; }
+  .brand h1 { font-size:13px; white-space:nowrap; letter-spacing:-.3px; }
+  .brand>div>span { display:none; }
+  .brand-icon svg { width:21px; height:21px; }
+  .network { gap:5px; font-size:9px; white-space:nowrap; }
+  .header .sound-toggle { min-height:32px; font-size:8px; gap:3px; padding:0 5px; white-space:nowrap; }
+  .header .sound-toggle svg { width:13px; height:13px; }
+  .help-button { width:30px; height:30px; flex:0 0 30px; }
+  .header .wallet-button { min-height:34px; gap:5px; padding:5px 7px; font-size:9px; white-space:nowrap; }
+  .header .wallet-button svg { width:14px; }
+  .wallet-copy strong { font-size:9px; }
+  .wallet-copy small { display:none; }
+  .tx-state { justify-content:flex-start; text-align:left; }
+  .tx-state-copy { text-align:left; }
+  .tx-state>a { min-height:32px; padding:6px 8px; font-size:9px; }
+}
+
+@media (max-width:900px) {
+  .game-intro { height:30px; }
+  .game-intro .rules-button { font-size:10px; }
+  .play-layout { flex:1; }
+  .controls { max-height:54%; padding-bottom:10px; }
+  .sidebar { display:flex; }
+  .mobile-tabs { overflow-x:auto; gap:0; justify-content:space-between; }
+  .mobile-tabs button { flex:0 0 auto; padding:0 7px; font-size:10px; white-space:nowrap; }
+  .history-panel.selected { display:flex; flex:1; min-height:0; flex-direction:column; overflow:hidden; }
+  .history-panel.selected>.section-heading { flex-shrink:0; display:flex; }
+  .history-panel.selected>.history-note,.history-panel.selected>.history-warning,.history-panel.selected>.history-footnote { flex-shrink:0; }
+  .history-panel.selected>.run-list { flex:1; min-height:0; max-height:none; }
+  .history-panel.selected>.history-load { flex-shrink:0; }
+  .live-events .history-open { display:none; }
+  .footer { height:44px; }
+  .footer-story strong { font-size:8px; }
+  .footer-story>span { font-size:10px; }
+  .footer-story small { font-size:7px; }
+  .header .sound-toggle { min-height:34px; padding:0 8px; font-size:9px; }
+}
+@media (max-width:500px) {
+  .header .sound-toggle span { display:inline; font-size:8px; }
+  .header .sound-toggle { gap:4px; padding:0 6px; }
+  .game-intro { height:27px; }
+  .game-intro .rules-button { font-size:9px; }
+  .footer { height:40px; }
+  .footer-story { gap:1px; }
+  .footer-story>span { font-size:9px; }
+  .footer-story small { font-size:6px; }
+  .footer>a { font-size:8px; }
+  .footer>a svg { display:none; }
+  .history-dialog { padding:22px 18px; }
+  .tx-state { gap:4px; }
+  .tx-state>span { font-size:8px; }
+  .tx-state>a,.tx-state>button { padding:6px 7px; font-size:9px; }
+}
+@media (max-height:720px) and (max-width:900px) {
+  .game-intro { height:24px; }
+  .sidebar { height:150px; }
+  .controls { max-height:56%; }
+  .footer { height:35px; }
+  .footer-story small { display:none; }
+  .history-panel.selected .section-heading { display:flex; }
+}

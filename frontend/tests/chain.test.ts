@@ -1,12 +1,24 @@
 import { describe,it,expect,vi,afterEach } from 'vitest';
 import { Account, Address, Keypair, SorobanDataBuilder, TransactionBuilder, xdr } from '@stellar/stellar-sdk';
-import { friendlyError,mergeEvents,reserveTrickResources,reconcile,server,submitSigned,pendingKey, type ChainEvent } from '../src/lib/chain';
+import { friendlyError,mergeEvents,mergeHistory,reconstructRuns,reserveTrickResources,reconcile,server,submitSigned,pendingKey, type ChainEvent } from '../src/lib/chain';
 import { NETWORK } from '../src/lib/config';
 afterEach(()=>vi.restoreAllMocks());
 describe('confirmed chain state',()=> {
   it('deduplicates cursor pages and bounds visible events',()=> {
     const events=Array.from({length:8},(_,i)=>({id:String(i),ledger:i,name:'wave_started'} as ChainEvent));
     expect(mergeEvents(events.slice(0,4),events).map(e=>e.id)).toEqual(['7','6','5','4','3']);
+  });
+  it('keeps a longer local event history and reconstructs runs from contract events',()=> {
+    const event=(id:string,name:string,ledger:number,points=0,perfect=false):ChainEvent=>({id,name,ledger,points,perfect,hash:`tx-${id}`,player:'GPLAYER'});
+    const events=[
+      event('1','wave_started',1),event('2','trick_landed',2,100),event('3','wave_exited',3,100),
+      event('4','wave_started',4),event('5','trick_landed',5,200),event('6','wipeout',6,200),
+      event('7','wave_started',7),event('8','trick_landed',8,200),event('9','wave_exited',9,200,true),
+      ...Array.from({length:8},(_,i)=>event(`old-${i}`,'wave_started',10+i)),
+    ];
+    expect(mergeHistory([],events)).toHaveLength(17);
+    expect(reconstructRuns(events.slice(0,9)).map(run=>[run.status,run.points])).toEqual([['perfect',200],['wipeout',200],['saved',100]]);
+    expect(reconstructRuns(events).at(-1)?.status).toBe('saved');
   });
   it('translates contract errors and signature cancellation',()=> {
     expect(friendlyError(new Error('Error(Contract, #2)'))).toContain('rompió');

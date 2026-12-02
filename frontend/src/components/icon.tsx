@@ -10,6 +10,7 @@ export function Icon({name, size=20}: {name:string;size?:number}) {
     info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></>,
     close:<path d="m6 6 12 12M6 18 18 6"/>,
     flag:<><path d="M5 22V3q4-3 8 0t7 0v11q-4 3-8 0t-7 0"/></>,
+    external:<><path d="M14 3h7v7m0-7-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.wave}</svg>;
 }

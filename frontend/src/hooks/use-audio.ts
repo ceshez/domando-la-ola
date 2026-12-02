@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+const SOUND_KEY='ola:sound:v2';
 export function useAudio(outcome?: {kind:'landed'|'wipeout'|'saved';id:number}) {
-  const [enabled,setEnabled] = useState(false);
+  const [enabled,setEnabled] = useState(true);
   const context = useRef<AudioContext | undefined>(undefined);
   const last = useRef(0);
   const initialize = useCallback(async () => {
@@ -20,14 +21,31 @@ export function useAudio(outcome?: {kind:'landed'|'wipeout'|'saved';id:number}) 
   },[]);
   useEffect(() => {
     const activate=() => {
-      if(localStorage.getItem('ola:sound')==='on') { void initialize(); setEnabled(true); }
+      if(localStorage.getItem(SOUND_KEY)==='off') { setEnabled(false); return; }
+      void initialize(); setEnabled(true);
     };
     document.addEventListener('pointerdown',activate,{once:true});
-    return ()=> { document.removeEventListener('pointerdown',activate); void context.current?.close(); context.current=undefined; };
+    document.addEventListener('keydown',activate,{once:true});
+    return ()=> { document.removeEventListener('pointerdown',activate); document.removeEventListener('keydown',activate); void context.current?.close(); context.current=undefined; };
   },[initialize]);
   const toggle=useCallback(async () => {
-    if(enabled) { await context.current?.suspend(); setEnabled(false); localStorage.setItem('ola:sound','off'); }
-    else { await initialize(); setEnabled(true); localStorage.setItem('ola:sound','on'); }
+    if(enabled) { await context.current?.suspend(); setEnabled(false); localStorage.setItem(SOUND_KEY,'off'); }
+    else { await initialize(); setEnabled(true); localStorage.setItem(SOUND_KEY,'on'); }
+  },[enabled,initialize]);
+  const play = useCallback((kind:'paddle'|'carve'|'aerial') => {
+    if(!enabled || localStorage.getItem(SOUND_KEY)==='off') return;
+    void initialize().then(() => {
+      const ctx=context.current;
+      if(!ctx) return;
+      const notes=kind==='paddle'?[330,440]:kind==='aerial'?[330,660,880]:[440,554];
+      notes.forEach((hz,i)=> {
+        const start=ctx.currentTime+i*.075;
+        const oscillator=ctx.createOscillator(); oscillator.type=kind==='aerial'?'triangle':'sine'; oscillator.frequency.setValueAtTime(hz,start);
+        if(kind==='aerial') oscillator.frequency.exponentialRampToValueAtTime(hz*1.35,start+.16);
+        const gain=ctx.createGain(); gain.gain.setValueAtTime(.001,start); gain.gain.exponentialRampToValueAtTime(kind==='paddle'?.07:.1,start+.025); gain.gain.exponentialRampToValueAtTime(.001,start+.22);
+        oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(start); oscillator.stop(start+.24);
+      });
+    });
   },[enabled,initialize]);
   useEffect(()=> {
     const ctx=context.current;
@@ -41,5 +59,5 @@ export function useAudio(outcome?: {kind:'landed'|'wipeout'|'saved';id:number}) 
       oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(start); oscillator.stop(start+.32);
     });
   },[outcome,enabled]);
-  return {enabled,toggle};
+  return {enabled,toggle,play};
 }
