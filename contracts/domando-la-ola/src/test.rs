@@ -4,7 +4,6 @@ use soroban_sdk::{
         storage::{Instance, Persistent, Temporary},
         Address as _, Events, Ledger,
     },
-    IntoVal,
 };
 use types::DataKey;
 
@@ -188,15 +187,18 @@ fn minimum_tube_and_perfect_event_order() {
         }
     }
     let events = env.events().all();
-    let topics = events.get(events.len() - 2).unwrap().1;
+    let list = events.events();
+    let soroban_sdk::xdr::ContractEventBody::V0(body) = &list[list.len() - 2].body;
+    let topics = &body.topics;
     assert_eq!(
-        topics.get(0).unwrap(),
-        soroban_sdk::Symbol::new(&env, "trick_landed").into_val(&env)
+        topics[0],
+        soroban_sdk::xdr::ScVal::Symbol("trick_landed".try_into().unwrap())
     );
-    let topics = events.get(events.len() - 1).unwrap().1;
+    let soroban_sdk::xdr::ContractEventBody::V0(body) = &list[list.len() - 1].body;
+    let topics = &body.topics;
     assert_eq!(
-        topics.get(0).unwrap(),
-        soroban_sdk::Symbol::new(&env, "wave_exited").into_val(&env)
+        topics[0],
+        soroban_sdk::xdr::ScVal::Symbol("wave_exited".try_into().unwrap())
     );
     let c = DomandoLaOlaClient::new(&env, &id);
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
@@ -292,10 +294,9 @@ fn overflow_is_atomic() {
 fn public_prng_path_covers_both_results() {
     let mut wins = 0;
     let mut falls = 0;
-    for seed in 0..40u8 {
-        let (env, id, p) = setup();
-        env.prng()
-            .seed(soroban_sdk::Bytes::from_slice(&env, &[seed; 32]));
+    let (env, id, p) = setup();
+    for _ in 0..40u8 {
+        env.as_contract(&id, || storage::remove_wave(&env, &p));
         let c = DomandoLaOlaClient::new(&env, &id);
         c.paddle_in(&p);
         match c.perform_trick(&p, &true) {
