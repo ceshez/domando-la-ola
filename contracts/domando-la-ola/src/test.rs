@@ -52,10 +52,6 @@ fn entry_views_isolation_and_errors() {
         }
     );
     assert_eq!(env.auths()[0].0, p);
-    assert_eq!(
-        c.try_perform_trick(&p, &true),
-        Err(Ok(GameError::RiskLocked))
-    );
     assert_eq!(c.try_paddle_in(&p), Err(Ok(GameError::WaveAlreadyActive)));
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NothingToSave)));
     let other = Address::generate(&env);
@@ -139,8 +135,18 @@ fn success_renews_ttl_without_writing_profile() {
 
 #[test]
 fn every_level_and_strategy_probability_boundary() {
+    assert_eq!(chance(1, false), 90);
+    assert_eq!(chance(2, false), 80);
+    assert_eq!(chance(3, false), 70);
+    assert_eq!(chance(4, false), 60);
+    assert_eq!(chance(5, false), 50);
+    assert_eq!(chance(1, true), 70);
+    assert_eq!(chance(2, true), 60);
+    assert_eq!(chance(3, true), 45);
+    assert_eq!(chance(4, true), 35);
+    assert_eq!(chance(5, true), 25);
     for aggressive in [false, true] {
-        let first_level = if aggressive { 2 } else { 1 };
+        let first_level = 1;
         for level in first_level..=5 {
             for lands in [true, false] {
                 let (env, id, p) = setup();
@@ -172,10 +178,10 @@ fn every_level_and_strategy_probability_boundary() {
             }
         }
     }
-    assert_eq!((chance(1, false), chance(5, false)), (80, 32));
+    assert_eq!((chance(1, false), chance(5, false)), (90, 50));
     assert_eq!(
         (chance(1, true), chance(2, true), chance(5, true)),
-        (70, 60, 30)
+        (70, 60, 25)
     );
 }
 
@@ -318,18 +324,18 @@ fn public_prng_path_covers_both_results() {
     let (env, id, p) = setup();
     for _ in 0..40u8 {
         env.as_contract(&id, || storage::remove_wave(&env, &p));
-        fixture(&env, &id, &p, 100, 2);
+        fixture(&env, &id, &p, 0, 1);
         let c = DomandoLaOlaClient::new(&env, &id);
         match c.perform_trick(&p, &true) {
             TrickResult::Landed(wave) => {
-                assert_eq!(wave.points, 500);
+                assert_eq!(wave.points, 200);
                 wins += 1;
             }
             TrickResult::Wipeout(points) => {
-                assert_eq!(points, 100);
+                assert_eq!(points, 0);
                 falls += 1;
             }
-            _ => panic!("invalid first-level result"),
+            _ => panic!("invalid first-maneuver result"),
         }
     }
     assert!(wins > 0 && falls > 0);

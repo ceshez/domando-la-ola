@@ -21,9 +21,6 @@ impl DomandoLaOla {
     ) -> Result<TrickResult, GameError> {
         player.require_auth();
         let wave = storage::active(&env, &player).ok_or(GameError::NoActiveWave)?;
-        if aggressive && wave.level == 1 {
-            return Err(GameError::RiskLocked);
-        }
         // Read both possible final-level dependencies before randomness so RPC
         // can discover archived profiles even when simulation predicts a fall.
         if wave.level == 5 {
@@ -78,11 +75,12 @@ impl DomandoLaOla {
 }
 
 fn chance(level: u32, aggressive: bool) -> u64 {
-    u64::from(if aggressive {
-        70 - 10 * (level - 1)
+    let chances: [u32; 5] = if aggressive {
+        [70, 60, 45, 35, 25]
     } else {
-        80 - 12 * (level - 1)
-    })
+        [90, 80, 70, 60, 50]
+    };
+    u64::from(chances[(level - 1) as usize])
 }
 
 // Roll is supplied only by the host PRNG; this helper is not a contract method.
@@ -93,9 +91,6 @@ fn resolve_trick(
     aggressive: bool,
     roll: u64,
 ) -> Result<TrickResult, GameError> {
-    if aggressive && wave.level == 1 {
-        return Err(GameError::RiskLocked);
-    }
     if roll >= chance(wave.level, aggressive) {
         storage::remove_wave(env, player);
         events::Wipeout {

@@ -8,5 +8,4 @@ pub enum GameError {
     NoActiveWave = 2,
     NothingToSave = 3,
     ScoreOverflow = 4,
-    RiskLocked = 5,
 }
