@@ -2,8 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 export function useAudio(outcome?: {kind:'landed'|'wipeout'|'saved';id:number}) {
   const [enabled,setEnabled] = useState(false);
-  const context = useRef<AudioContext>();
-  const ocean = useRef<GainNode>();
+  const context = useRef<AudioContext | undefined>(undefined);
   const last = useRef(0);
   const initialize = useCallback(async () => {
     if (!context.current) {
@@ -14,7 +13,7 @@ export function useAudio(outcome?: {kind:'landed'|'wipeout'|'saved';id:number}) 
       for(let i=0;i<data.length;i++) { brown=(brown+Math.random()*.08-.04)/1.02; data[i]=brown; }
       const source=ctx.createBufferSource(); source.buffer=buffer; source.loop=true;
       const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=850;
-      const gain=ctx.createGain(); gain.gain.value=.16; ocean.current=gain;
+      const gain=ctx.createGain(); gain.gain.value=.16;
       source.connect(filter); filter.connect(gain); gain.connect(ctx.destination); source.start();
     }
     await context.current.resume();

@@ -1,0 +1,87 @@
+# Domando la Ola
+
+Arcade recreativo on-chain en Playa Hermosa, Garabito, Costa Rica. No hay apuestas, token del juego ni premios monetarios. Las maniobras modifican puntos sin valor económico. Solo requieren XLM de prueba para las comisiones de Stellar Testnet.
+
+**Web:** https://domando-la-f7id4ebez-carlossanchezher10-gmailcoms-projects.vercel.app  
+**Red:** Stellar Testnet  
+**Contrato:** `CAUUJK7MRZBEEHBDSPT3QHOI6N3HB4VT2UJVQF7N2J7S2EROHYVI2VNW`  
+**Explorer:** https://stellar.expert/explorer/testnet/contract/CAUUJK7MRZBEEHBDSPT3QHOI6N3HB2VNW
+
+## Cómo jugar
+
+1. Conectá Freighter/Varial, xBull o Lobstr en Testnet. Podés pedir XLM de prueba en Friendbot.
+2. Remá para comenzar. Cada maniobra pide firma de wallet y confirmación de la red.
+3. Carving Seguro acierta con 80%, 68%, 56%, 44% y 32% según el nivel, y suma 100 puntos por nivel.
+4. Tubo Aéreo acierta con 55%, 45%, 35%, 25% y 15%, y duplica los puntos acumulados, con un mínimo de 200.
+5. Fallar termina la ola y descarta esos puntos pendientes. Salí antes para guardar tu puntaje. Acierta el nivel 5 para guardar una Ola Perfecta.
+
+El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es pública y puede estar bajo cierta influencia de validadores; no es una garantía para resultados de alto riesgo.
+
+## Arquitectura
+
+`contracts/domando-la-ola/` contiene el contrato modular: tipos y errores, eventos, helpers de almacenamiento y lógica. `frontend/` contiene Next.js App Router, TypeScript, Tailwind, SDK Stellar, Wallets Kit y los bindings generados desde WASM. No hay backend de puntuación. El escenario combina ilustración WebP, atlas PNG y recursos SVG locales.
+
+La pantalla mantiene el juego visible a alto y bajo ancho. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking y eventos. Las animaciones solo muestran una jugada después de que la red la confirma.
+
+## Almacenamiento y TTL
+
+| Storage | Datos | Objetivo | Comportamiento |
+|---|---|---|---|
+| Temporary | Ola activa | 50 ledgers, unos 4 minutos | El contrato también comprueba el vencimiento lógico; un acierto extiende la sesión. |
+| Persistent | Estadísticas de jugador | 518.400 ledgers, unos 30 días | Solo se escribe al guardar una ola. |
+| Instance | Top 5 | 120.960 ledgers, unos 7 días | Se extiende cuando cambia el podio. |
+
+La red Testnet tiene un mínimo temporal observado de 720 ledgers y un mínimo persistente de 120.960. Por eso el vencimiento jugable y la eliminación física de las entradas son tiempos diferentes. Verificá los parámetros actuales antes de cambiar TTL.
+
+## Requisitos
+
+Rust/Cargo, `wasm32v1-none` y Stellar CLI 27 o compatible con el protocolo actual de Testnet; Node.js 24 y npm. PowerShell desde la raíz del repositorio.
+
+## Comandos para probar localmente
+
+```powershell
+# 1. Ejecutar pruebas del contrato y formato
+powershell -ExecutionPolicy Bypass -File scripts/test.ps1
+
+# 2. Compilar contrato a WASM
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1
+
+# 3. Regenerar los bindings tras cambiar el contrato
+powershell -ExecutionPolicy Bypass -File scripts/bindings.ps1
+
+# 4. Iniciar el arcade
+cd frontend
+npm ci
+npm run dev
+```
+
+Abrí http://localhost:3000. Podés ejecutar también `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` desde `frontend/`.
+
+La prueba real de Testnet es optativa porque envía transacciones que consumen XLM de prueba. Usa la cuenta local `domando-la-ola-deployer`, nunca imprime ni exporta su clave privada, e intenta remar, hacer una maniobra y guardar puntos si la maniobra acierta:
+
+```powershell
+cd frontend
+$env:RUN_TESTNET = '1'
+npm test -- tests/testnet.test.ts
+Remove-Item Env:RUN_TESTNET
+```
+
+## Despliegue de contrato
+
+```powershell
+# consultar mínimos y ledger objetivo de Testnet
+powershell -ExecutionPolicy Bypass -File scripts/network.ps1
+
+# compilar, crear/fondear la identidad dedicada y desplegar
+powershell -ExecutionPolicy Bypass -File scripts/deploy-testnet.ps1
+
+# mantener la instancia y el WASM cuando se acerque el archivado
+powershell -ExecutionPolicy Bypass -File scripts/maintain.ps1 -Action extend
+powershell -ExecutionPolicy Bypass -File scripts/maintain.ps1 -Action restore
+```
+
+Los archivos `.stellar/` guardan una identidad de prueba local y no se versionan. `deployments/testnet.json` registra el ID público desplegado. No subas secretos ni XLM de Testnet con valor.
+
+## Vercel
+
+La app está vinculada al proyecto `domando-la-ola` en la cuenta Vercel conectada. Para desplegar desde `frontend/`, ejecutá `npx vercel deploy --prod`. El `Contract ID` y el RPC Testnet por defecto están en `frontend/.env.example`; `.env.local` está ignorado por Git.
