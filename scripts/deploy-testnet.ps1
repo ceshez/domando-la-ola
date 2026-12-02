@@ -3,8 +3,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     $config = Join-Path (Get-Location) '.stellar'
-    & stellar keys address $Identity --config-dir $config 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    if (-not (Test-Path (Join-Path $config "identity/$Identity.toml"))) {
         & stellar keys generate $Identity --config-dir $config --network testnet --fund
         if ($LASTEXITCODE -ne 0) { throw 'Could not create/fund Testnet deployer' }
     }
