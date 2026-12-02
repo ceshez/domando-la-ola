@@ -52,6 +52,10 @@ fn entry_views_isolation_and_errors() {
         }
     );
     assert_eq!(env.auths()[0].0, p);
+    assert_eq!(
+        c.try_perform_trick(&p, &true),
+        Err(Ok(GameError::RiskLocked))
+    );
     assert_eq!(c.try_paddle_in(&p), Err(Ok(GameError::WaveAlreadyActive)));
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NothingToSave)));
     let other = Address::generate(&env);
@@ -136,7 +140,8 @@ fn success_renews_ttl_without_writing_profile() {
 #[test]
 fn every_level_and_strategy_probability_boundary() {
     for aggressive in [false, true] {
-        for level in 1..=5 {
+        let first_level = if aggressive { 2 } else { 1 };
+        for level in first_level..=5 {
             for lands in [true, false] {
                 let (env, id, p) = setup();
                 let wave = fixture(&env, &id, &p, 300, level);
@@ -145,7 +150,11 @@ fn every_level_and_strategy_probability_boundary() {
                     resolve_trick(&env, &p, wave, aggressive, roll).unwrap()
                 });
                 let c = DomandoLaOlaClient::new(&env, &id);
-                let expected = if aggressive { 600 } else { 300 + 100 * level };
+                let expected = if aggressive {
+                    300 + 200 * level
+                } else {
+                    300 + 100 * level
+                };
                 if !lands {
                     assert_eq!(result, TrickResult::Wipeout(300));
                     assert!(c.get_active_wave(&p).is_none());
@@ -164,23 +173,37 @@ fn every_level_and_strategy_probability_boundary() {
         }
     }
     assert_eq!((chance(1, false), chance(5, false)), (80, 32));
-    assert_eq!((chance(1, true), chance(5, true)), (55, 15));
+    assert_eq!(
+        (chance(1, true), chance(2, true), chance(5, true)),
+        (70, 60, 30)
+    );
 }
 
 #[test]
 fn minimum_tube_and_perfect_event_order() {
     let (env, id, p) = setup();
-    let mut wave = fixture(&env, &id, &p, 0, 1);
-    for level in 1..=5 {
+    let first = env.as_contract(&id, || {
+        resolve_trick(&env, &p, fixture(&env, &id, &p, 0, 1), false, 0).unwrap()
+    });
+    let mut wave = match first {
+        TrickResult::Landed(wave) => {
+            assert_eq!(wave.points, 100);
+            assert_eq!(wave.level, 2);
+            wave
+        }
+        _ => panic!("first carving should land"),
+    };
+    for level in 2..=5 {
         let result = env.as_contract(&id, || {
             resolve_trick(&env, &p, wave.clone(), true, 0).unwrap()
         });
+        let expected = 100 + 200 * ((level * (level + 1) / 2) - 1);
         match result {
             TrickResult::Landed(next) => {
-                assert_eq!(next.points, 100 * (1 << level));
+                assert_eq!(next.points, expected);
                 wave = next;
             }
-            TrickResult::Perfect(points) => assert_eq!(points, 3200),
+            TrickResult::Perfect(points) => assert_eq!(points, expected),
             _ => panic!("unexpected fall"),
         }
     }
@@ -200,7 +223,7 @@ fn minimum_tube_and_perfect_event_order() {
     );
     let c = DomandoLaOlaClient::new(&env, &id);
     assert_eq!(c.try_exit_wave(&p), Err(Ok(GameError::NoActiveWave)));
-    assert_eq!(c.get_player_stats(&p).total_points, 3200);
+    assert_eq!(c.get_player_stats(&p).total_points, 2900);
 }
 
 #[test]
@@ -295,15 +318,15 @@ fn public_prng_path_covers_both_results() {
     let (env, id, p) = setup();
     for _ in 0..40u8 {
         env.as_contract(&id, || storage::remove_wave(&env, &p));
+        fixture(&env, &id, &p, 100, 2);
         let c = DomandoLaOlaClient::new(&env, &id);
-        c.paddle_in(&p);
         match c.perform_trick(&p, &true) {
             TrickResult::Landed(wave) => {
-                assert_eq!(wave.points, 200);
+                assert_eq!(wave.points, 500);
                 wins += 1;
             }
             TrickResult::Wipeout(points) => {
-                assert_eq!(points, 0);
+                assert_eq!(points, 100);
                 falls += 1;
             }
             _ => panic!("invalid first-level result"),

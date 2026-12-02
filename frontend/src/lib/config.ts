@@ -4,4 +4,4 @@ export const RPC_URL = process.env.NEXT_PUBLIC_STELLAR_RPC_URL || 'https://sorob
 export const NETWORK = Networks.TESTNET;
 export const EXPLORER = 'https://stellar.expert/explorer/testnet';
 export const shortAddress = (address: string) => `${address.slice(0,4)}…${address.slice(-4)}`;
-export const chance = (level: number, aggressive: boolean) => aggressive ? 55 - 10 * (level - 1) : 80 - 12 * (level - 1);
+export const chance = (level: number, aggressive: boolean) => aggressive ? (level < 2 ? 0 : 70 - 10 * (level - 1)) : 80 - 12 * (level - 1);

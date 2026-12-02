@@ -19,6 +19,7 @@ export function friendlyError(error: unknown): string {
   if (/Error\(Contract, #1\)|WaveAlreadyActive/.test(message)) return 'Ya tenés una ola activa. Continuá o guardá tus puntos.';
   if (/Error\(Contract, #2\)|NoActiveWave/.test(message)) return 'La ola ya rompió. Remá para empezar otra.';
   if (/Error\(Contract, #3\)|NothingToSave/.test(message)) return 'Completá una maniobra antes de salir de la ola.';
+  if (/Error\(Contract, #5\)|RiskLocked/.test(message)) return 'El Tubo Aéreo se desbloquea después de acertar el primer Carving.';
   if (/reject|denied|cancel|declined/i.test(message)) return 'Firma cancelada. Tu jugada no se envió.';
   if (/account.*not found|404|not funded/i.test(message)) return 'Tu cuenta necesita XLM de prueba. Usá Friendbot.';
   if (/fetch|network request|timeout/i.test(message)) return 'No pudimos consultar la red. Vamos a reconectar.';

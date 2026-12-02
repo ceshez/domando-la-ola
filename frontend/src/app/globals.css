@@ -59,6 +59,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .level-pips { display:flex; gap:5px; margin-top:10px; }
 .level-pips i { display:grid; place-items:center; width:26px; height:26px; border:1px solid oklch(.97 .01 180 / .5); border-radius:5px; font-size:11px; font-style:normal; background:oklch(.2 .03 200 / .45); }
 .level-pips i.filled { background:var(--sun); border-color:var(--sun); color:var(--ocean); font-weight:700; }
+.level-pips i.current:not(.filled) { border:2px solid var(--coral); color:#fff; font-weight:700; }
+.next-trick { display:block; margin-top:6px; font-size:9px; font-weight:700; letter-spacing:.7px; text-shadow:0 1px 4px oklch(.1 0 0); }
 .ttl-chip { position:absolute; right:20px; bottom:23px; background:oklch(.2 .04 205 / .9); border:1px solid oklch(.8 .06 180 / .3); padding:12px 13px 8px; border-radius:8px; font-size:11px; }
 .ttl-chip>.live-dot { margin-right:7px; width:5px; height:5px; }
 .ttl-chip>div { margin-top:9px; height:3px; background:var(--line); border-radius:3px; }

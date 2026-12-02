@@ -11,9 +11,9 @@ Arcade recreativo on-chain en Playa Hermosa, Garabito, Costa Rica. No hay apuest
 
 1. Conectá Freighter/Varial, xBull o Lobstr en Testnet. Podés pedir XLM de prueba en Friendbot.
 2. Remá para comenzar. Cada maniobra pide firma de wallet y confirmación de la red.
-3. Carving Seguro acierta con 80%, 68%, 56%, 44% y 32% según el nivel, y suma 100 puntos por nivel.
-4. Tubo Aéreo acierta con 55%, 45%, 35%, 25% y 15%, y duplica los puntos acumulados, con un mínimo de 200.
-5. Fallar termina la ola y descarta esos puntos pendientes. Salí antes para guardar tu puntaje. Acierta el nivel 5 para guardar una Ola Perfecta.
+3. Remar inicia la ola en la maniobra 1/5; todavía no completa ningún nivel. La primera maniobra disponible es Carving Seguro. Si acierta, suma 100 puntos y desbloquea Tubo Aéreo para las siguientes maniobras.
+4. Carving Seguro acierta con 80%, 68%, 56%, 44% y 32% según el nivel, y suma 100 × nivel. Tubo Aéreo acierta desde el nivel 2 con 60%, 50%, 40% y 30%; al acertar suma 200 × nivel. En nivel 2, por ejemplo, Tubo suma 400 puntos frente a los 200 de Carving.
+5. El progreso cuenta maniobras completadas: después de cuatro aciertos, la quinta maniobra del nivel 5 queda pendiente y se marca como final. Acertarla guarda una Ola Perfecta automáticamente. Fallar termina la ola y descarta los puntos pendientes; salí antes para guardar tu puntaje.
 
 El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es pública y puede estar bajo cierta influencia de validadores; no es una garantía para resultados de alto riesgo.
 
