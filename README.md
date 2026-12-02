@@ -57,6 +57,18 @@ npm run dev
 
 Abrí http://localhost:3000. Podés ejecutar también `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` desde `frontend/`.
 
+Si ya estás en `C:\Users\carlo\juego\frontend` en PowerShell, no vuelvas a entrar a otra carpeta `frontend`. Desde ahí, los comandos de contrato llevan `..\scripts\` porque los scripts están en la raíz:
+
+```powershell
+npm ci
+npm run dev
+powershell -ExecutionPolicy Bypass -File ..\scripts\test.ps1
+powershell -ExecutionPolicy Bypass -File ..\scripts\build.ps1
+powershell -ExecutionPolicy Bypass -File ..\scripts\bindings.ps1
+```
+
+Si `npm ci` muestra `EPERM` en el archivo de SWC, cerrá otra ventana que esté ejecutando `npm run dev` y repetí `npm ci`. Instalá dependencias antes de iniciar el servidor.
+
 La prueba real de Testnet es optativa porque envía transacciones que consumen XLM de prueba. Usa la cuenta local `domando-la-ola-deployer`, nunca imprime ni exporta su clave privada, e intenta remar, hacer una maniobra y guardar puntos si la maniobra acierta:
 
 ```powershell
