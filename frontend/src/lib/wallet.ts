@@ -3,12 +3,14 @@ let kitPromise: Promise<typeof import('@creit.tech/stellar-wallets-kit/sdk').Ste
 export function walletKit() {
   kitPromise ??= Promise.all([
     import('@creit.tech/stellar-wallets-kit/sdk'),
-    import('@creit.tech/stellar-wallets-kit/modules/freighter'),
-    import('@creit.tech/stellar-wallets-kit/modules/xbull'),
-    import('@creit.tech/stellar-wallets-kit/modules/lobstr'),
+    import('@creit.tech/stellar-wallets-kit/modules/utils'),
     import('@creit.tech/stellar-wallets-kit/types'),
-  ]).then(([{StellarWalletsKit}, {VarialModule}, {xBullModule}, {LobstrModule}, {Networks}]) => {
-    StellarWalletsKit.init({modules:[new VarialModule(), new xBullModule(), new LobstrModule()], network:Networks.TESTNET});
+  ]).then(([{StellarWalletsKit}, {defaultModules}, {Networks}]) => {
+    StellarWalletsKit.init({
+      modules:defaultModules(),
+      network:Networks.TESTNET,
+      authModal:{showInstallLabel:true, hideUnsupportedWallets:false},
+    });
     return StellarWalletsKit;
   }).catch(error => { kitPromise = undefined; throw error; });
   return kitPromise;
