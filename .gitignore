@@ -1,0 +1,12 @@
+/target/
+**/node_modules/
+**/.next/
+**/.vercel/
+**/.env*
+!**/.env.example
+/.stellar/
+/.codebase-memory/
+/artifacts/
+**/test_snapshots/
+**/playwright-report/
+**/test-results/
