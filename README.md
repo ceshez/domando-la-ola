@@ -10,11 +10,11 @@ Arcade recreativo on-chain en Playa Hermosa, Garabito, Costa Rica. No hay apuest
 
 ## Cómo jugar
 
-1. Conectá Freighter/Varial, xBull o Lobstr en Testnet. Podés pedir XLM de prueba en Friendbot.
-2. Remá para comenzar. Cada maniobra pide firma de wallet y confirmación de la red.
-3. Remar inicia la ola en la maniobra 1/5; todavía no completa ningún nivel. Desde la primera maniobra podés elegir Carving Seguro o Tubo Aéreo.
-4. Elegí Carving Seguro para una maniobra de menor riesgo o Tubo Aéreo para una maniobra más arriesgada con una recompensa mayor si aterriza. Ambas opciones están disponibles desde el primer intento.
-5. El progreso cuenta maniobras completadas: después de cuatro aciertos, queda pendiente el intento final. Si lo aterrizás, la Ola Perfecta se guarda automáticamente y termina esa corrida. Una caída descarta lo que todavía no guardaste; también podés salir antes para guardar la ola.
+1. Conectá una wallet compatible con Stellar Testnet desde el botón **Conectar wallet**. Podés pedir XLM de prueba en Friendbot para las comisiones.
+2. Elegí **Remar** para entrar al agua. Empezás en la primera maniobra; remar no cuenta como un nivel completado.
+3. Después de remar, elegí **Carving Seguro** o **Tubo Aéreo**. Carving tiene menor riesgo; Tubo es más arriesgado y ofrece una recompensa mayor si aterriza. Ambas opciones están disponibles desde el primer intento.
+4. Después de cada acierto podés elegir otra maniobra o **Salir de la Ola** para guardar lo acumulado. Cada acción real requiere firma de wallet y confirmación de Stellar.
+5. Una caída termina la ola y descarta lo que todavía no guardaste. Si completás las cinco maniobras, la Ola Perfecta se guarda automáticamente y termina esa corrida.
 
 El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es pública y puede estar bajo cierta influencia de validadores; no es una garantía para resultados de alto riesgo.
 
@@ -24,7 +24,7 @@ El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es púb
 
 La pantalla mantiene el juego visible a alto y bajo ancho, sin pie de página y usando todo el alto disponible. El escritorio usa una proporción 70/30; en móvil el panel cambia entre récord, ranking, eventos e historial de olas. Las animaciones solo muestran una jugada después de que la red la confirma. El historial combina eventos RPC con una caché local por wallet; el historial antiguo depende de la retención del proveedor RPC.
 
-El encabezado identifica claramente si la wallet está conectada. Tras una acción, el estado ofrece **Ver en Stellar** y, mientras la ola siga activa, muestra su nivel, puntos y racha junto al enlace de la transacción. El detalle del explorador incluye la invocación y los eventos confirmados de esa jugada; el hash queda fuera de la interfaz habitual.
+El encabezado identifica claramente si la wallet está conectada. **Ver contrato** abre el contrato Testnet y sus eventos. Tras una acción real, el estado ofrece **Ver en Stellar** y, mientras la ola siga activa, muestra su nivel, puntos y racha junto al enlace de la transacción. El detalle del explorador incluye la invocación y los eventos confirmados de esa jugada; el hash queda fuera de la interfaz habitual.
 
 El sonido se activa después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. La guía interactiva aparece en la primera visita, se puede saltar y volver a iniciar con **Cómo se juega**. Señala directamente la wallet, Remar, ambas maniobras, Salir de la Ola y Ver contrato. Incluye una ola de demostración que permite probar los controles sin firmas ni transacciones. Sus puntos son ilustrativos: nunca se guardan en el perfil ni en el historial, y al cerrar se vuelve a la partida real. El contrato, sus reglas y los resultados reales siguen dependiendo de Stellar.
 
@@ -98,7 +98,3 @@ powershell -ExecutionPolicy Bypass -File scripts/maintain.ps1 -Action restore
 ```
 
 Los archivos `.stellar/` guardan una identidad de prueba local y no se versionan. `deployments/testnet.json` registra el ID público desplegado. No subas secretos ni XLM de Testnet con valor.
-
-## Vercel
-
-La app está vinculada al proyecto `domando-la-ola` en la cuenta Vercel conectada. Para desplegar desde `frontend/`, ejecutá `npx vercel deploy --prod`. El `Contract ID` y el RPC Testnet por defecto están en `frontend/.env.example`; `.env.local` está ignorado por Git.
