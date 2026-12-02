@@ -26,7 +26,7 @@ La pantalla mantiene el juego visible a alto y bajo ancho, sin pie de página y 
 
 El encabezado identifica claramente si la wallet está conectada. Tras una acción, el estado ofrece **Ver en Stellar** y, mientras la ola siga activa, muestra su nivel, puntos y racha junto al enlace de la transacción. El detalle del explorador incluye la invocación y los eventos confirmados de esa jugada; el hash queda fuera de la interfaz habitual.
 
-El sonido se activa después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. La guía de juego aparece en la primera visita, se puede saltar y volver a iniciar con el botón **Cómo se juega**. Explica cómo conectar la wallet, entrar a una ola, elegir maniobras, guardar puntos y verificar una jugada en Stellar.
+El sonido se activa después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. La guía interactiva aparece en la primera visita, se puede saltar y volver a iniciar con **Cómo se juega**. Señala directamente la wallet, Remar, ambas maniobras, Salir de la Ola y Ver contrato. Incluye una ola de demostración que permite probar los controles sin firmas ni transacciones. Sus puntos son ilustrativos: nunca se guardan en el perfil ni en el historial, y al cerrar se vuelve a la partida real. El contrato, sus reglas y los resultados reales siguen dependiendo de Stellar.
 
 ## Almacenamiento y TTL
 
