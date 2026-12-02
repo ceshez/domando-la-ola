@@ -23,7 +23,7 @@ export function useGame() {
   const [refresh,setRefresh] = useState(0);
   const locked = useRef(false);
   const currentAddress = useRef(address);
-  currentAddress.current = address;
+  useEffect(() => { currentAddress.current = address; }, [address]);
   const requestedPose = useRef<SurfPose>('carve');
 
   useEffect(() => {

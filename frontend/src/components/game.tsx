@@ -1,6 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { useGame } from '@/hooks/use-game';
+import { useAudio } from '@/hooks/use-audio';
 import { chance, CONTRACT_ID, EXPLORER, shortAddress } from '@/lib/config';
 import { Icon } from './icon';
 import { Scene } from './scene';
@@ -8,6 +9,7 @@ import { Panels } from './panels';
 
 export default function Game() {
   const game=useGame();
+  const audio=useAudio(game.outcome);
   const help=useRef<HTMLDialogElement>(null);
   const level=game.wave?.level || 1;
   const remaining=game.wave ? Math.max(0,game.wave.expires_at_ledger-game.snapshot.ledger) : 0;
@@ -38,7 +40,7 @@ export default function Game() {
       </section>
       <Panels address={game.address} stats={game.snapshot.stats} board={game.snapshot.board} events={game.events} online={game.online}/>
     </div>
-    <footer className="footer"><span><Icon name="wave" size={14}/> PLAYA HERMOSA, COSTA RICA</span><span>Sin apuestas. Solo olas y puntos.</span><a href={`${EXPLORER}/contract/${CONTRACT_ID}`} target="_blank" rel="noreferrer">Contrato en Testnet</a></footer>
+    <footer className="footer"><span><Icon name="wave" size={14}/> PLAYA HERMOSA, COSTA RICA</span><span>Sin apuestas. Solo olas y puntos.</span><button className="sound-toggle" aria-label={audio.enabled?'Silenciar sonido':'Activar sonido'} aria-pressed={audio.enabled} onClick={audio.toggle}><Icon name={audio.enabled?'sound':'mute'} size={15}/><span>{audio.enabled?'Sonido activo':'Sonido apagado'}</span></button><a href={`${EXPLORER}/contract/${CONTRACT_ID}`} target="_blank" rel="noreferrer">Contrato en Testnet</a></footer>
     <dialog ref={help} className="help-dialog"><button className="icon-button dialog-close" aria-label="Cerrar ayuda" onClick={()=>help.current?.close()}><Icon name="close"/></button><span className="session-label">ANTES DE REMAR</span><h2>Leé la ola. Elegí tu momento.</h2><ol><li><strong>Conectá tu wallet en Testnet.</strong> Freighter/Varial, xBull o Lobstr. Friendbot te da XLM de prueba para las comisiones.</li><li><strong>Remá y elegí una maniobra.</strong> Carving suma puntos; Tubo duplica tu puntaje, con un mínimo de 200.</li><li><strong>Decidí cuándo salir.</strong> Guardá tus puntos antes de caer. Superar los cinco niveles guarda una Ola Perfecta automáticamente.</li></ol><p>Cada acierto renueva los 50 ledgers de la ola, unos cuatro minutos. El contador sigue a la red, no al reloj del navegador. El Top 5 premia tu mejor ola guardada.</p><p className="help-note">En celular, xBull puede abrir su PWA. Freighter/Varial y Lobstr dependen de una extensión compatible. Ninguna jugada usa dinero real.</p><button className="wallet-button" onClick={()=>help.current?.close()}>Entendido, ¡pura vida!</button></dialog>
   </main>;
 }
