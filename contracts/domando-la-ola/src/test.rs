@@ -1,9 +1,7 @@
 use super::*;
-use soroban_sdk::{
-    testutils::{
-        storage::{Instance, Persistent, Temporary},
-        Address as _, Events, Ledger,
-    },
+use soroban_sdk::testutils::{
+    storage::{Instance, Persistent, Temporary},
+    Address as _, Events, Ledger,
 };
 use types::DataKey;
 
