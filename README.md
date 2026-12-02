@@ -3,17 +3,18 @@
 Arcade recreativo on-chain en Playa Hermosa, Garabito, Costa Rica. No hay apuestas, token del juego ni premios monetarios. Las maniobras modifican puntos sin valor económico. Solo requieren XLM de prueba para las comisiones de Stellar Testnet.
 
 **Web:** https://domando-la-ola.vercel.app  
+
 **Red:** Stellar Testnet  
-**Contrato:** `CAUUJK7MRZBEEHBDSPT3QHOI6N3HB4VT2UJVQF7N2J7S2EROHYVI2VNW`  
-**Explorer:** https://stellar.expert/explorer/testnet/contract/CAUUJK7MRZBEEHBDSPT3QHOI6N3HB4VT2UJVQF7N2J7S2EROHYVI2VNW  
+
+**Contrato Testnet:** [`CA3J66JTH7EBLJ7DQRCGZOBMWMBLQH2MTLGPZPC4NZWRXRHBYK2MPBQD`](https://stellar.expert/explorer/testnet/contract/CA3J66JTH7EBLJ7DQRCGZOBMWMBLQH2MTLGPZPC4NZWRXRHBYK2MPBQD) · [Ver contrato en Stellar](https://stellar.expert/explorer/testnet/contract/CA3J66JTH7EBLJ7DQRCGZOBMWMBLQH2MTLGPZPC4NZWRXRHBYK2MPBQD)
 
 ## Cómo jugar
 
 1. Conectá Freighter/Varial, xBull o Lobstr en Testnet. Podés pedir XLM de prueba en Friendbot.
 2. Remá para comenzar. Cada maniobra pide firma de wallet y confirmación de la red.
 3. Remar inicia la ola en la maniobra 1/5; todavía no completa ningún nivel. Desde la primera maniobra podés elegir Carving Seguro o Tubo Aéreo.
-4. Carving Seguro acierta con 90%, 80%, 70%, 60% y 50% según el nivel, y suma 100 × nivel. Tubo Aéreo acierta con 70%, 60%, 45%, 35% y 25%; al acertar suma 200 × nivel. En nivel 1, por ejemplo, Tubo suma 200 puntos frente a los 100 de Carving.
-5. El progreso cuenta maniobras completadas: después de cuatro aciertos, la quinta maniobra del nivel 5 queda pendiente y se marca como final. Acertarla guarda una Ola Perfecta automáticamente. Fallar termina la ola y descarta los puntos pendientes; salí antes para guardar tu puntaje.
+4. Elegí Carving Seguro para una maniobra de menor riesgo o Tubo Aéreo para una maniobra más arriesgada con una recompensa mayor si aterriza. Ambas opciones están disponibles desde el primer intento.
+5. El progreso cuenta maniobras completadas: después de cuatro aciertos, queda pendiente el intento final. Si lo aterrizás, la Ola Perfecta se guarda automáticamente y termina esa corrida. Una caída descarta lo que todavía no guardaste; también podés salir antes para guardar la ola.
 
 El PRNG de Soroban se usa para un juego recreativo. La semilla de la red es pública y puede estar bajo cierta influencia de validadores; no es una garantía para resultados de alto riesgo.
 
@@ -25,7 +26,7 @@ La pantalla mantiene el juego visible a alto y bajo ancho, sin pie de página y 
 
 El encabezado identifica claramente si la wallet está conectada. Tras una acción, el estado ofrece **Ver en Stellar** y, mientras la ola siga activa, muestra su nivel, puntos y racha junto al enlace de la transacción. El detalle del explorador incluye la invocación y los eventos confirmados de esa jugada; el hash queda fuera de la interfaz habitual.
 
-El sonido comienza activo después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. El minitour aparece una vez en la primera visita y se puede volver a abrir desde ayuda.
+El sonido se activa después del primer toque o clic, cuando el navegador autoriza audio. La preferencia se conserva por navegador y puede silenciarse desde el encabezado. La guía de juego aparece en la primera visita, se puede saltar y volver a iniciar con el botón **Cómo se juega**. Explica cómo conectar la wallet, entrar a una ola, elegir maniobras, guardar puntos y verificar una jugada en Stellar.
 
 ## Almacenamiento y TTL
 
